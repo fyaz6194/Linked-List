@@ -18,7 +18,7 @@ bool SparseArray::isSorted() const {
     SparseArrayNode* tempPtr = headPointer->next;
     SparseArrayNode* tempPtr2 = headPointer;
     while (tempPtr != nullptr) {
-        if (tempPtr->index < tempPtr2->index)
+        if (tempPtr->index <= tempPtr2->index)
             return false;
         tempPtr2 = tempPtr2->next;
         tempPtr = tempPtr->next;
@@ -54,26 +54,18 @@ SparseArrayNode* SparseArray::getPreviousNode(int index) {
         prePtr = tempPtr;
         tempPtr = tempPtr->next;
     }
-    assert(invariant());
     return nullptr;
 }
 SparseArrayNode* SparseArray::copyLinkedList(const SparseArrayNode* p_old_head) const {
-    SparseArrayNode* tempPtr = nullptr;
-    SparseArrayNode* newNodePtr = nullptr;
-    SparseArrayNode* newNode = new SparseArrayNode;
-    unsigned long int count = 0; //unused int... But might be use in future :)
     if (p_old_head == nullptr) {
-        return newNodePtr;
+        return nullptr;
     }
-    else {
-
-        newNodePtr = newNode;
-        newNode->index = p_old_head->index;
-        newNode->value = p_old_head->value;
-        newNode->next = nullptr;
-        tempPtr = p_old_head->next;
-        count++;
-    }
+    SparseArrayNode* newNodePtr = new SparseArrayNode;
+    newNodePtr->index = p_old_head->index;
+    newNodePtr->value = p_old_head->value;
+    newNodePtr->next = nullptr;
+    SparseArrayNode* newNode = newNodePtr;
+    const SparseArrayNode* tempPtr = p_old_head->next;
     while (tempPtr != nullptr) {
         SparseArrayNode* newNode2 = new SparseArrayNode;
         newNode->next = newNode2;
@@ -82,8 +74,6 @@ SparseArrayNode* SparseArray::copyLinkedList(const SparseArrayNode* p_old_head) 
         newNode2->next = nullptr;
         tempPtr = tempPtr->next;
         newNode = newNode->next;
-        newNode2 = nullptr;
-        count++;
     }
     return newNodePtr;
 }
@@ -174,16 +164,15 @@ void SparseArray::insert(int index, const string& value) {
         }
     }
     else {
-        if (getExactNode(index) != nullptr && headPointer != nullptr)
+        if (getExactNode(index) != nullptr)
         {
             SparseArrayNode* temp = headPointer;
-            while (headPointer != nullptr) {
-                if (headPointer->index == index) {
-                    headPointer->value = value;
-                    headPointer = temp;
+            while (temp != nullptr) {
+                if (temp->index == index) {
+                    temp->value = value;
                     return;
                 }
-                headPointer = headPointer->next;
+                temp = temp->next;
             }
         }
         else if (headPointer == nullptr) {
@@ -223,14 +212,17 @@ void SparseArray::remove(int index) {
         return;
     }
     if (headPointer->index == index) {
+        SparseArrayNode* toDelete = headPointer;
         headPointer = headPointer->next;
+        delete toDelete;
         return;
     }
     SparseArrayNode* tempPtr = headPointer->next;
     while (tempPtr != nullptr) {
         if (tempPtr->index == index) {
-            SparseArrayNode* temp = getPreviousNode(index);
-            temp->next = tempPtr->next;
+            SparseArrayNode* prev = getPreviousNode(index);
+            prev->next = tempPtr->next;
+            delete tempPtr;
             return;
         }
         tempPtr = tempPtr->next;
@@ -238,6 +230,9 @@ void SparseArray::remove(int index) {
 }
 void SparseArray::clear() {
     assert(invariant());
-    delete headPointer;
-    headPointer = nullptr;
+    while (headPointer != nullptr) {
+        SparseArrayNode* temp = headPointer;
+        headPointer = headPointer->next;
+        delete temp;
+    }
 }
