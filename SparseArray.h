@@ -1,6 +1,9 @@
 //Name :- Fyaz Manknojiya
 //Student id :- 200429859
 
+#ifndef SPARSE_ARRAY_H
+#define SPARSE_ARRAY_H
+
 #include <iostream>
 #include <string>
 #include <cassert>
@@ -42,4 +45,6 @@ void insert (int index, const string& value);
 void remove (int index);
 void clear ();
 };
+
+#endif
 
